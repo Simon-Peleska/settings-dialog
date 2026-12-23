@@ -224,8 +224,11 @@ fn handle(
             log::info!("pairing with '{name}' ({address})");
             // BlueZ pairs more reliably while it isn't discovering.
             stop_discovery(discovery);
-            let result = pair(&address, notify)
-                .map_err(|err| failed("BT-4", "pair", err))
+            // With no persistent agent registered, BlueZ leaves the adapter unpairable, and the kernel then
+            // pairs without bonding: the link key is dropped and the device shows Bonded: no.
+            let result = bluetoothctl(["pairable", "on"])
+                .map_err(|err| failed("BT-14", "make adapter pairable", err))
+                .and_then(|_| pair(&address, notify).map_err(|err| failed("BT-4", "pair", err)))
                 .and_then(|()| {
                     bluetoothctl(["trust", &address])
                         .map_err(|err| failed("BT-7", "trust device", err))
