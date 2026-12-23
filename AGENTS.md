@@ -72,9 +72,9 @@ Read the ones relevant to the task before starting. When you learn something fut
 When working autonomously (auto mode, or otherwise not pausing for the user's approval), every code change gets an adversarial review before you report it. This is a standing request to spawn the reviewer:
 
 1. Finish the change and run the tests.
-2. Spawn the `reviewer` subagent. Tell it what the change is meant to do and which files changed; it sees the repo, not this conversation.
+2. Spawn the `reviewer` subagent. Tell it what the change is meant to do, which files changed and which tests you already ran; it sees the repo, not this conversation. A review should take a few minutes, not tens of minutes.
 3. Fix every finding you agree with. For each one you reject, note a one-line reason.
-4. Run the reviewer again on the updated change. Repeat until it reports no blocking findings, at most 3 rounds.
+4. If you fixed blocking findings, run the reviewer once more on the updated change, asking only for blocking findings. Stop there: at most 2 rounds.
 5. In your report, say what the review caught and which findings you rejected and why.
 
 If your harness can't spawn subagents, run the same reviewer from the shell: `claude -p --agent reviewer "<what changed and why>"`.
